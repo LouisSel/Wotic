@@ -1,0 +1,11 @@
+[
+    {
+        "type": "Layout",
+        "id": "R.mods.wotic.equipment.views.EquipmentTransfer",
+        "path": "coui://gui/gameface/mods/wotic/equipment/EquipmentTransfer.html",
+        "parameters": {
+            "entrance": "EquipmentTransfer",
+            "impl": "gameface"
+        }
+    }
+]

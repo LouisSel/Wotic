@@ -1,0 +1,14 @@
+# Normalise text files to LF in the repository and in the working tree, so
+# files copied into packages (meta.xml, configs) are the same on every machine.
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.wotmod binary
+*.swf binary
+*.swc binary
+*.png binary
+*.dds binary
+*.fla binary

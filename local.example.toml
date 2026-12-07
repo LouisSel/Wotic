@@ -1,0 +1,16 @@
+# Machine-specific settings for tools/build.py.
+# Copy this file to local.toml (ignored by git) and adjust it.
+# Command-line options (--game-dir, --game-version, --python27) override it.
+
+[game]
+# Game root folder: the one that holds WorldOfTanks.exe and version.xml.
+dir = "C:/Games/World_of_Tanks_EU"
+# Folder name under res_mods/ and mods/, for example "2.4.2.1".
+# Leave empty to read it from <dir>/version.xml on every build.
+version = ""
+
+[python27]
+# Python 2.7 interpreter, used to compile .pyc files and to run the 2.7 checks.
+# Leave empty to search: the py launcher (py -2.7), C:/Python27/python.exe,
+# then python2.7 / python2 on PATH.
+path = ""

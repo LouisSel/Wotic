@@ -1,0 +1,32 @@
+# --- Build output ----------------------------------------------------------
+/build/
+/dist/
+*.wotmod
+*.swf
+
+# --- Python ----------------------------------------------------------------
+*.pyc
+*.pyo
+__pycache__/
+/.venv/
+/.venv27/
+
+# --- Machine-specific settings (see local.example.toml) --------------------
+/local.toml
+
+# --- Game files: never commit anything from the client (Wargaming property) -
+# If you need local reference copies of game files, put them under .game/,
+# which is ignored as a whole.
+/.game/
+/decompiled/
+/res_mods/
+/mods/
+/version.xml
+/paths.xml
+*.pkg
+*.swc
+*.dll
+*.pyd
+*.exe
+python.log
+*.log

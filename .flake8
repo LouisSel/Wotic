@@ -1,0 +1,7 @@
+# Read by both linters (see CONTRIBUTING.md):
+#   flake8 7.x on Python 3   -> src/, tests/, tools/
+#   flake8 3.9.2 on Python 2.7 -> src/, tests/mods/ (the code the client runs)
+# Keep options that both versions understand.
+[flake8]
+max-line-length = 100
+exclude = .git,.venv,.venv27,.game,build,dist,__pycache__

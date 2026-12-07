@@ -1,0 +1,30 @@
+# Wotic modpack manifest, read by tools/build.py.
+#
+# Each [mods.<key>] table is one mod, built into its own .wotmod package.
+# Its files are found by convention from the key (details in CONTRIBUTING.md):
+#   src/<key>/            Python 2.7 code: mod_<namespace>_*.py entry points
+#                         and <namespace>_* packages
+#   res/<key>/package/    copied as-is into the package's res/ folder
+#   res/<key>/configs/    user-editable defaults, installed to
+#                         mods/configs/<namespace>/<key>/ (outside the package)
+#   ui/gameface/<key>/    Gameface page files (html/js/css), packed to
+#                         res/gui/gameface/mods/<namespace>/<key>/
+#
+# The game version is deliberately NOT set here: it changes with every patch.
+# tools/build.py reads it from the game's version.xml, from local.toml, or
+# from --game-version.
+
+[modpack]
+name = "Wotic"
+version = "0.1.0"
+# Prefix of every Python package, entry point and config folder of the pack.
+namespace = "wotic"
+# Prefix of the package ids written to meta.xml. Reverse-domain style; must be
+# unique among all World of Tanks mods. Package id = "<id_prefix>.<key>".
+# PLACEHOLDER: replace with a domain or handle you own before the first release.
+id_prefix = "com.wotic"
+
+[mods.equipment]
+name = "Wotic: Equipment Overlay"
+version = "0.1.0"
+description = "Shows the equipment and crew slots of the vehicle in the garage."

@@ -1,0 +1,5 @@
+# Development tools for Python 2.7, the client's interpreter.
+# Install with:  C:\Python27\python.exe -m pip install -r requirements-dev-py27.txt
+# flake8 3.9.2 is the last release that runs on Python 2.7, so it parses the
+# mod code exactly as the client does.
+flake8==3.9.2
