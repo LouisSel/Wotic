@@ -272,28 +272,52 @@ function toggleMenu(button) {
         return;
     }
     const element = div("wotic-menu");
-    isolate(element, ["mousedown", "mouseup", "dblclick", "contextmenu", "wheel"]);
+    isolate(element, ["mousedown", "mouseup", "dblclick", "contextmenu"]);
+    element.addEventListener("mousedown", () => {
+        if (menu) {
+            menu.justDragged = false; // a drag that ended outside left it set
+        }
+    });
     // Gameface only hit-tests painted pixels, so a row's empty area may not
     // receive the click itself. The dropdown has a solid background and gets
     // every click inside it: find the row by the pointer's height instead.
     element.addEventListener("click", (event) => {
         event.stopPropagation();
+        if (menu && menu.justDragged) {
+            menu.justDragged = false; // the click that ends dragging the scrollbar
+            return;
+        }
         const row = rowAt(event);
         if (row && row.usable) {
             take(row.intCD, row.source.inv);
         }
     });
+    // Gameface does not scroll by itself (the game's own lists set scrollTop
+    // from wheel events too), so the list is scrolled here.
+    element.addEventListener("wheel", (event) => {
+        event.stopPropagation();
+        scrollList(event.deltaY > 0 ? 1 : -1);
+        highlight(rowAt(event));
+    });
     element.addEventListener("mousemove", (event) => highlight(rowAt(event)));
     element.addEventListener("mouseleave", () => highlight(null));
+    element.addEventListener("mouseup", endDrag);
     document.body.appendChild(element);
-    menu = { element, button, rows: [] };
+    menu = { element, button, rows: [], list: null, bar: null, thumb: null, drag: null };
     renderMenu();
     placeMenu();
     requestAnimationFrame(placeMenu);
 }
 
 function rowAt(event) {
-    if (!menu) {
+    if (!menu || !menu.list) {
+        return null;
+    }
+    // Only the visible list box counts: rows scrolled out of it still have a
+    // position, and the scrollbar beside it must not pick a row.
+    const area = menu.list.getBoundingClientRect();
+    if (event.clientY < area.top || event.clientY >= area.bottom
+            || event.clientX < area.left || event.clientX >= area.right) {
         return null;
     }
     for (let i = 0; i < menu.rows.length; i++) {
@@ -303,6 +327,67 @@ function rowAt(event) {
         }
     }
     return null;
+}
+
+// --- scrolling the list of tanks ----------------------------------------------------
+
+function maxScroll(list) {
+    return Math.max(0, list.scrollHeight - list.offsetHeight);
+}
+
+function setScroll(value) {
+    const list = menu.list;
+    list.scrollTop = Math.max(0, Math.min(maxScroll(list), Math.round(value)));
+    updateThumb();
+}
+
+function scrollList(direction) {
+    if (menu && menu.list) {
+        setScroll(menu.list.scrollTop + direction * Math.max(30, menu.list.offsetHeight / 3));
+    }
+}
+
+function updateThumb() {
+    if (!menu || !menu.list) {
+        return;
+    }
+    const { list, bar, thumb } = menu;
+    const max = maxScroll(list);
+    setFlag(bar, "wotic-menu__bar--hidden", max <= 0);
+    if (max <= 0) {
+        return;
+    }
+    const track = bar.offsetHeight || list.offsetHeight;
+    const size = Math.max(16, Math.round(track * list.offsetHeight / list.scrollHeight));
+    thumb.style.height = `${size}px`;
+    thumb.style.top = `${Math.round((track - size) * list.scrollTop / max)}px`;
+}
+
+function startDrag(event) {
+    event.stopPropagation();
+    if (menu && menu.list) {
+        menu.drag = { startY: event.clientY, startTop: menu.list.scrollTop, moved: false };
+    }
+}
+
+function moveDrag(event) {
+    if (!menu || !menu.drag) {
+        return;
+    }
+    const { list, bar, thumb, drag } = menu;
+    const free = (bar.offsetHeight || list.offsetHeight) - thumb.offsetHeight;
+    if (free <= 0) {
+        return;
+    }
+    drag.moved = true;
+    setScroll(drag.startTop + (event.clientY - drag.startY) * maxScroll(list) / free);
+}
+
+function endDrag() {
+    if (menu && menu.drag) {
+        menu.justDragged = menu.drag.moved;
+        menu.drag = null;
+    }
 }
 
 function highlight(target) {
@@ -331,6 +416,7 @@ function renderMenu() {
         closeMenu();
         return;
     }
+    const keepScroll = menu.list ? menu.list.scrollTop : 0;
     while (element.firstChild) {
         element.removeChild(element.firstChild);
     }
@@ -339,6 +425,18 @@ function renderMenu() {
         element.appendChild(div("wotic-menu__note",
             `${entry.inDepot} in your depot: you can also just select the card.`));
     }
+    const body = div("wotic-menu__body");
+    const list = div("wotic-menu__list");
+    const bar = div("wotic-menu__bar wotic-menu__bar--hidden");
+    const thumb = div("wotic-menu__thumb");
+    bar.appendChild(thumb);
+    bar.addEventListener("mousedown", startDrag);
+    body.appendChild(list);
+    body.appendChild(bar);
+    element.appendChild(body);
+    menu.list = list;
+    menu.bar = bar;
+    menu.thumb = thumb;
     menu.rows = entry.sources.map((source) => {
         const usable = !source.blocked && !busy;
         const item = div(usable ? "wotic-menu__item" : "wotic-menu__item wotic-menu__item--blocked");
@@ -348,9 +446,10 @@ function renderMenu() {
             detail += " (switched back afterwards)";
         }
         item.appendChild(div("wotic-menu__detail", detail));
-        element.appendChild(item);
+        list.appendChild(item);
         return { element: item, source, intCD, usable };
     });
+    list.scrollTop = keepScroll;
 }
 
 function placeMenu() {
@@ -368,6 +467,7 @@ function placeMenu() {
     left = Math.max(4, Math.min(left, window.innerWidth - box.width - 4));
     element.style.left = `${left}px`;
     element.style.top = `${top}px`;
+    updateThumb();
 }
 
 function take(intCD, vehicleInvID) {
@@ -419,6 +519,9 @@ engine.whenReady.then(() => {
     const poll = setInterval(readModel, 1000);
     document.addEventListener("mousedown", closeMenu);
     document.addEventListener("wheel", closeMenu);
+    // Dragging the scrollbar may leave the dropdown while the button is held.
+    document.addEventListener("mousemove", moveDrag);
+    document.addEventListener("mouseup", endDrag);
     window.addEventListener("unload", () => {
         observer.disconnect();
         clearInterval(poll);

@@ -77,3 +77,9 @@ Versions follow `MAJOR.MINOR.PATCH`, per mod and for the modpack as a whole.
   depot: the game greys a card out both when the device does not fit and
   when it cannot be bought. The button is now hidden only for devices that
   do not fit (`locked` in the card data).
+- The list of tanks in the dropdown could not be scrolled: Gameface does
+  not scroll by itself. Like the game's own lists, the list box now scrolls
+  by script on the mouse wheel and has a draggable scrollbar.
+
+Verified in game on 2026-12-07: three devices taken from other tanks in a
+row (free demount, then selected into slots 1-3 of the open tank).

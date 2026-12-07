@@ -53,8 +53,6 @@
     display: flex;
     flex-direction: column;
     min-width: 260rem;
-    max-height: 340rem;
-    overflow-y: auto;
     padding: 6rem 0;
     background-color: rgba(16, 16, 14, 0.97);
     border: 1rem solid rgba(201, 201, 182, 0.35);
@@ -82,9 +80,54 @@
    and without one only the text would react (the game's own styles use the
    same near-invisible backgrounds). EquipmentTransfer.js also resolves
    clicks by position, and sets --hover itself. */
+/* The list of tanks scrolls inside a fixed-height box. Gameface does not
+   scroll by itself: like the game's own lists (VerticalScroll), the box is
+   overflow-hidden and EquipmentTransfer.js sets scrollTop from wheel events
+   and from dragging the bar. */
+.wotic-menu__body {
+    display: flex;
+    flex-direction: row;
+}
+
+.wotic-menu__list {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    max-height: 300rem;
+    overflow-y: hidden;
+}
+
+.wotic-menu__bar {
+    position: relative;
+    flex-shrink: 0;
+    width: 5rem;
+    margin: 2rem 4rem 2rem 2rem;
+    border-radius: 3rem;
+    background-color: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+}
+
+.wotic-menu__bar--hidden {
+    display: none;
+}
+
+.wotic-menu__thumb {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    border-radius: 3rem;
+    background-color: rgba(201, 201, 182, 0.55);
+}
+
+.wotic-menu__bar:hover .wotic-menu__thumb {
+    background-color: rgba(242, 230, 200, 0.8);
+}
+
 .wotic-menu__item {
     display: flex;
     flex-direction: column;
+    flex-shrink: 0;
     padding: 7rem 12rem;
     background-color: rgba(255, 255, 255, 0.02);
     border-bottom: 1rem solid rgba(255, 255, 255, 0.04);
